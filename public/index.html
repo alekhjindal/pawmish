@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PawMish - Dog Walking</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="logo" onclick="showPublic()">
+        <span class="paw">&#128062;</span> PawMish
+      </div>
+      <button id="loginBtn" class="btn btn-outline" onclick="showLogin()">Owner Login</button>
+      <button id="logoutBtn" class="btn btn-outline" onclick="logout()" style="display:none">Logout</button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <img src="https://images.unsplash.com/photo-1558929996-da64ba858215?w=900&q=80"
+         alt="Happy dogs walking" class="hero-img">
+    <div class="hero-text">
+      <h1>Professional Dog Walking</h1>
+      <p>Loving care for your furry friend. Book a walk today!</p>
+    </div>
+  </section>
+
+  <!-- Public Booking View -->
+  <main id="publicView">
+    <h2>Book an Appointment</h2>
+    <p class="subtitle">Select a date to see available time slots</p>
+
+    <div class="calendar-nav">
+      <button class="btn btn-sm" onclick="changeWeek(-1)">&larr; Previous</button>
+      <span id="weekLabel" class="week-label"></span>
+      <button class="btn btn-sm" onclick="changeWeek(1)">Next &rarr;</button>
+    </div>
+
+    <div class="week-grid" id="weekGrid"></div>
+
+    <div id="slotSection" style="display:none">
+      <h3 id="slotDateLabel"></h3>
+      <div id="slotList" class="slot-list"></div>
+    </div>
+
+    <!-- Booking Form Modal -->
+    <div id="bookingModal" class="modal" style="display:none">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h3>Request Appointment</h3>
+        <p id="bookingSlotLabel"></p>
+        <form id="bookingForm" onsubmit="submitBooking(event)">
+          <label>Your Name *
+            <input type="text" id="fName" required>
+          </label>
+          <label>Phone Number *
+            <input type="tel" id="fPhone" required>
+          </label>
+          <label>Email
+            <input type="email" id="fEmail">
+          </label>
+          <label>Dog's Name *
+            <input type="text" id="fDog" required>
+          </label>
+          <label>Notes
+            <textarea id="fNotes" rows="2"></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary">Request Booking</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- Login View -->
+  <main id="loginView" style="display:none">
+    <div class="login-box">
+      <h2>Owner Login</h2>
+      <form onsubmit="doLogin(event)">
+        <label>Password
+          <input type="password" id="loginPassword" required>
+        </label>
+        <p id="loginError" class="error"></p>
+        <button type="submit" class="btn btn-primary">Login</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Owner Dashboard -->
+  <main id="ownerView" style="display:none">
+    <h2>Owner Dashboard</h2>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('availability', this)">Set Availability</button>
+      <button class="tab" onclick="switchTab('requests', this)">Booking Requests</button>
+    </div>
+
+    <!-- Availability Tab -->
+    <section id="availabilityTab">
+      <p class="subtitle">Set your available 30-minute time slots for each day of the week.</p>
+      <div id="availabilityEditor"></div>
+      <button class="btn btn-primary" onclick="saveAvailability()" style="margin-top:1rem">Save Availability</button>
+      <p id="availSaved" class="success" style="display:none">Saved!</p>
+    </section>
+
+    <!-- Requests Tab -->
+    <section id="requestsTab" style="display:none">
+      <div class="filter-row">
+        <button class="btn btn-sm filter-active" onclick="filterBookings('pending', this)">Pending</button>
+        <button class="btn btn-sm" onclick="filterBookings('accepted', this)">Accepted</button>
+        <button class="btn btn-sm" onclick="filterBookings('rejected', this)">Rejected</button>
+        <button class="btn btn-sm" onclick="filterBookings('all', this)">All</button>
+      </div>
+      <div id="bookingsList"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 PawMish Dog Walking. All rights reserved.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
