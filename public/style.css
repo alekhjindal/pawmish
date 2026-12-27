@@ -36,7 +36,7 @@ header {
   cursor: pointer;
   letter-spacing: 0.5px;
 }
-.paw { font-size: 1.3rem; }
+.paw { width: 1.6rem; height: 1.6rem; vertical-align: -0.25rem; }
 
 /* Buttons */
 .btn {
