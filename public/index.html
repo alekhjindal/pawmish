@@ -4,15 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PawMish - Dog Walking</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='%23ff7a1a'><ellipse cx='14' cy='46' rx='11' ry='15' transform='rotate(-20 14 46)'/><ellipse cx='36' cy='22' rx='12' ry='17' transform='rotate(-6 36 22)'/><ellipse cx='64' cy='22' rx='12' ry='17' transform='rotate(6 64 22)'/><ellipse cx='86' cy='46' rx='11' ry='15' transform='rotate(20 86 46)'/><path d='M50 46C34 46 18 66 18 80C18 91 27 96 36 94C42 92 46 91 50 91C54 91 58 92 64 94C73 96 82 91 82 80C82 66 66 46 50 46Z'/></g></svg>">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="icon" type="image/svg+xml" href="paw.svg">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <!-- Header -->
   <header>
     <div class="header-inner">
       <div class="logo" onclick="showPublic()">
-        <span class="paw">&#128062;</span> PawMish
+        <img class="paw" src="paw.svg" alt=""> PawMish
       </div>
       <button id="loginBtn" class="btn btn-outline" onclick="showLogin()">Owner Login</button>
       <button id="logoutBtn" class="btn btn-outline" onclick="logout()" style="display:none">Logout</button>
