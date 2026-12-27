@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PawMish - Dog Walking</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <!-- Header -->
@@ -20,8 +20,8 @@
 
   <!-- Hero -->
   <section class="hero">
-    <img src="https://images.unsplash.com/photo-1558929996-da64ba858215?w=900&q=80"
-         alt="Happy dogs walking" class="hero-img">
+    <!-- Photo is chosen by season in hero.js -->
+    <img alt="" class="hero-img">
     <div class="hero-text">
       <h1>Professional Dog Walking</h1>
       <p>Loving care for your furry friend. Book a walk today!</p>
@@ -30,20 +30,38 @@
 
   <!-- Public Booking View -->
   <main id="publicView">
-    <h2>Book an Appointment</h2>
-    <p class="subtitle">Select a date to see available time slots</p>
+    <div class="public-layout">
+      <section>
+        <h2>Book an Appointment</h2>
+        <p class="subtitle">Select a date to see available time slots</p>
 
-    <div class="calendar-nav">
-      <button class="btn btn-sm" onclick="changeWeek(-1)">&larr; Previous</button>
-      <span id="weekLabel" class="week-label"></span>
-      <button class="btn btn-sm" onclick="changeWeek(1)">Next &rarr;</button>
-    </div>
+        <div class="calendar-nav">
+          <button class="btn btn-sm" onclick="changeWeek(-1)">&larr; Previous</button>
+          <span id="weekLabel" class="week-label"></span>
+          <button class="btn btn-sm" onclick="changeWeek(1)">Next &rarr;</button>
+        </div>
 
-    <div class="week-grid" id="weekGrid"></div>
+        <div class="week-grid" id="weekGrid"></div>
 
-    <div id="slotSection" style="display:none">
-      <h3 id="slotDateLabel"></h3>
-      <div id="slotList" class="slot-list"></div>
+        <div id="slotSection" style="display:none">
+          <h3 id="slotDateLabel"></h3>
+          <div id="slotList" class="slot-list"></div>
+        </div>
+      </section>
+
+      <!-- Articles: stays hidden until there is something to show -->
+      <aside id="articlesPanel" class="articles-panel" aria-label="Tips and articles" style="display:none">
+        <h3>Tips &amp; Articles</h3>
+        <div id="articleCarousel" class="carousel"></div>
+        <div id="carouselDots" class="carousel-dots"></div>
+        <details id="articleMenu" class="article-menu">
+          <summary>All articles</summary>
+          <div class="article-menu-panel">
+            <input type="search" id="articleSearch" placeholder="Search articles" aria-label="Search articles">
+            <div id="articleResults" class="article-results"></div>
+          </div>
+        </details>
+      </aside>
     </div>
 
     <!-- Booking Form Modal -->
@@ -95,6 +113,7 @@
     <div class="tabs">
       <button class="tab active" onclick="switchTab('availability', this)">Set Availability</button>
       <button class="tab" onclick="switchTab('requests', this)">Booking Requests</button>
+      <button class="tab" onclick="switchTab('articles', this)">Articles</button>
     </div>
 
     <!-- Availability Tab -->
@@ -115,12 +134,40 @@
       </div>
       <div id="bookingsList"></div>
     </section>
+
+    <!-- Articles Tab -->
+    <section id="articlesTab" style="display:none">
+      <p class="subtitle">Share a short tip or article. It appears on the booking page as soon as you publish it.</p>
+      <form id="articleForm" class="article-form" onsubmit="publishArticle(event)">
+        <h3 id="articleFormTitle">New article</h3>
+        <label>Title *
+          <input type="text" id="aTitle" maxlength="120" required>
+        </label>
+        <label><span id="aImageLabel">Image *</span>
+          <input type="file" id="aImage" accept="image/*" onchange="previewArticleImage()" required>
+        </label>
+        <img id="aPreview" class="article-form-preview" alt="Selected image" style="display:none">
+        <label>Text *
+          <textarea id="aBody" rows="10" required></textarea>
+        </label>
+        <p class="form-hint">Leave a blank line between paragraphs. Start lines with "- " for bullets, "1. " for a numbered list, or "## " for a heading. Use **stars** for bold.</p>
+        <p id="articleError" class="error"></p>
+        <button type="submit" id="aPublish" class="btn btn-primary">Publish</button>
+        <button type="button" id="aCancel" class="btn btn-sm" onclick="resetArticleForm()" style="display:none">Cancel</button>
+        <p id="articleSaved" class="success" style="display:none"><span id="articleSavedText"></span> <a id="articleSavedLink">View article</a></p>
+      </form>
+
+      <h3 class="owner-articles-title">Published articles</h3>
+      <div id="ownerArticles"></div>
+    </section>
   </main>
 
   <footer>
     <p>&copy; 2026 PawMish Dog Walking. All rights reserved.</p>
   </footer>
 
-  <script src="app.js"></script>
+  <script src="hero.js?v=2"></script>
+  <script src="app.js?v=2"></script>
+  <script src="articles.js?v=2"></script>
 </body>
 </html>

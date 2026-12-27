@@ -216,6 +216,135 @@ app.put("/api/bookings/:id/reject", requireOwner, async (req, res) => {
   res.json(bookingToApi(booking));
 });
 
+// --- Article routes ---
+
+const ARTICLE_BUCKET = "article-images";
+
+function articleToApi(row) {
+  return {
+    id: row.id,
+    title: row.title,
+    body: row.body,
+    imageUrl: row.image_url,
+    created: row.created_at,
+  };
+}
+
+app.get("/api/articles", async (req, res) => {
+  const { data, error } = await supabase
+    .from("articles")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) return res.status(500).json({ error: "Could not load articles" });
+  res.json(data.map(articleToApi));
+});
+
+app.get("/api/articles/:id", async (req, res) => {
+  const { data, error } = await supabase
+    .from("articles")
+    .select("*")
+    .eq("id", req.params.id)
+    .maybeSingle();
+
+  if (error) return res.status(500).json({ error: "Could not load article" });
+  if (!data) return res.status(404).json({ error: "Article not found" });
+  res.json(articleToApi(data));
+});
+
+// The browser shrinks photos and converts them to JPEG before uploading.
+app.post(
+  "/api/article-images",
+  requireOwner,
+  express.raw({ type: "image/jpeg", limit: "4mb" }),
+  async (req, res) => {
+    const file = req.body;
+    const isJpeg = Buffer.isBuffer(file) && file[0] === 0xff && file[1] === 0xd8 && file[2] === 0xff;
+    if (!isJpeg) return res.status(400).json({ error: "A JPEG image is required" });
+
+    const name = `${crypto.randomBytes(12).toString("hex")}.jpg`;
+    const bucket = supabase.storage.from(ARTICLE_BUCKET);
+    const { error } = await bucket.upload(name, file, { contentType: "image/jpeg" });
+    if (error) return res.status(500).json({ error: error.message });
+
+    res.json({ imageUrl: bucket.getPublicUrl(name).data.publicUrl });
+  }
+);
+
+// Only photos uploaded through /api/article-images are accepted
+function articleImageName(imageUrl) {
+  const prefix = supabase.storage.from(ARTICLE_BUCKET).getPublicUrl("").data.publicUrl;
+  return imageUrl.startsWith(prefix) ? imageUrl.slice(prefix.length).replace(/^\//, "") : null;
+}
+
+async function removeArticleImage(imageUrl) {
+  const name = articleImageName(imageUrl);
+  if (!name) return;
+  const { error } = await supabase.storage.from(ARTICLE_BUCKET).remove([name]);
+  if (error) console.error("Could not remove article image:", error.message);
+}
+
+function articleFromBody({ title, body, imageUrl }) {
+  if (![title, body, imageUrl].every((v) => typeof v === "string" && v.trim())) {
+    return { problem: "Title, image and text are required" };
+  }
+  if (!articleImageName(imageUrl)) return { problem: "Invalid image" };
+  return { fields: { title: title.trim(), body: body.trim(), image_url: imageUrl } };
+}
+
+app.post("/api/articles", requireOwner, async (req, res) => {
+  const { fields, problem } = articleFromBody(req.body);
+  if (problem) return res.status(400).json({ error: problem });
+
+  const { data, error } = await supabase
+    .from("articles")
+    .insert({ id: crypto.randomBytes(8).toString("hex"), ...fields })
+    .select()
+    .single();
+
+  if (error) return res.status(500).json({ error: error.message });
+  res.json(articleToApi(data));
+});
+
+app.put("/api/articles/:id", requireOwner, async (req, res) => {
+  const { fields, problem } = articleFromBody(req.body);
+  if (problem) return res.status(400).json({ error: problem });
+
+  const { data: existing, error: findError } = await supabase
+    .from("articles")
+    .select("image_url")
+    .eq("id", req.params.id)
+    .maybeSingle();
+
+  if (findError) return res.status(500).json({ error: findError.message });
+  if (!existing) return res.status(404).json({ error: "Article not found" });
+
+  const { data, error } = await supabase
+    .from("articles")
+    .update(fields)
+    .eq("id", req.params.id)
+    .select()
+    .single();
+
+  if (error) return res.status(500).json({ error: error.message });
+  if (existing.image_url !== data.image_url) await removeArticleImage(existing.image_url);
+  res.json(articleToApi(data));
+});
+
+app.delete("/api/articles/:id", requireOwner, async (req, res) => {
+  const { data, error } = await supabase
+    .from("articles")
+    .delete()
+    .eq("id", req.params.id)
+    .select()
+    .maybeSingle();
+
+  if (error) return res.status(500).json({ error: error.message });
+  if (!data) return res.status(404).json({ error: "Article not found" });
+  await removeArticleImage(data.image_url);
+  res.json({ ok: true });
+});
+
 app.listen(PORT, () => {
   console.log(`PawMish running at http://localhost:${PORT}`);
 });

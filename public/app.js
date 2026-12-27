@@ -41,6 +41,12 @@ function isToday(d) {
   return d.getFullYear() === t.getFullYear() && d.getMonth() === t.getMonth() && d.getDate() === t.getDate();
 }
 
+// Use on anything customers typed before putting it into innerHTML
+function escapeHtml(text) {
+  const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  return String(text).replace(/[&<>"']/g, (c) => entities[c]);
+}
+
 async function api(url, options = {}) {
   if (authToken) {
     options.headers = { ...options.headers, Authorization: `Bearer ${authToken}` };
@@ -303,11 +309,11 @@ function renderBookings(bookings) {
       (b) => `
     <div class="booking-card">
       <div class="booking-info">
-        <strong>${b.date} at ${b.time}</strong>
+        <strong>${escapeHtml(b.date)} at ${escapeHtml(b.time)}</strong>
         <span class="badge badge-${b.status}">${b.status}</span>
-        <div class="detail">${b.customerName} &middot; ${b.dogName} &middot; ${b.customerPhone}</div>
-        ${b.customerEmail ? `<div class="detail">${b.customerEmail}</div>` : ""}
-        ${b.notes ? `<div class="detail"><em>${b.notes}</em></div>` : ""}
+        <div class="detail">${escapeHtml(b.customerName)} &middot; ${escapeHtml(b.dogName)} &middot; ${escapeHtml(b.customerPhone)}</div>
+        ${b.customerEmail ? `<div class="detail">${escapeHtml(b.customerEmail)}</div>` : ""}
+        ${b.notes ? `<div class="detail"><em>${escapeHtml(b.notes)}</em></div>` : ""}
       </div>
       ${
         b.status === "pending"
@@ -355,6 +361,7 @@ function switchTab(tab, btn) {
   btn.classList.add("active");
   document.getElementById("availabilityTab").style.display = tab === "availability" ? "" : "none";
   document.getElementById("requestsTab").style.display = tab === "requests" ? "" : "none";
+  document.getElementById("articlesTab").style.display = tab === "articles" ? "" : "none";
   if (tab === "requests") loadBookings();
 }
 
